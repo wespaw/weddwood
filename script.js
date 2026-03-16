@@ -322,8 +322,9 @@ document.addEventListener("keydown", (event) => {
 const setupCardFadeIn = () => {
   const cards = document.querySelectorAll(".gallery-card");
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hasGsapScrollReveal = Boolean(window.gsap && window.ScrollTrigger);
 
-  if (!cards.length || prefersReducedMotion) {
+  if (!cards.length || prefersReducedMotion || hasGsapScrollReveal) {
     return;
   }
 
@@ -394,38 +395,22 @@ if (window.gsap) {
     const revealElements = document.querySelectorAll(
       ".section-heading, .about-grid, .service-card, .gallery-card, .review-card, .contact-panel, .contact-form, .site-footer"
     );
-    const scrollOutElements = document.querySelectorAll(
-      ".section-heading, .about-grid, .service-card, .review-card, .contact-panel, .contact-form, .site-footer"
-    );
-
     revealElements.forEach((element, index) => {
       gsap.from(element, {
         scrollTrigger: {
           trigger: element,
           start: "top 88%",
-          toggleActions: "play none none none"
+          toggleActions: "play none none none",
+          once: true
         },
         autoAlpha: 0,
         y: 24,
-        duration: 0.85,
-        delay: index % 3 === 0 ? 0.03 : 0,
+        duration: 0.75,
+        delay: index * 0.012,
         ease: "power2.out",
         clearProps: "transform,opacity,visibility"
       });
 
-    });
-
-    scrollOutElements.forEach((element) => {
-      gsap.to(element, {
-        scrollTrigger: {
-          trigger: element,
-          start: "top 15%",
-          end: "bottom top",
-          scrub: 1.2
-        },
-        y: -10,
-        ease: "none"
-      });
     });
 
     document.querySelectorAll(".button, .social-links a").forEach((item) => {
