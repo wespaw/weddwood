@@ -172,12 +172,14 @@ if (navToggle && nav) {
   navToggle.addEventListener("click", () => {
     const isOpen = nav.classList.toggle("is-open");
     navToggle.setAttribute("aria-expanded", String(isOpen));
+    navToggle.classList.toggle("is-open", isOpen);
   });
 
   navLinks.forEach((link) => {
     link.addEventListener("click", () => {
       nav.classList.remove("is-open");
       navToggle.setAttribute("aria-expanded", "false");
+      navToggle.classList.remove("is-open");
     });
   });
 }
@@ -210,8 +212,24 @@ if (contactForm && formNote) {
     bookings[appointmentDate] = [...bookedForDate, appointmentTime];
     setBookedSlots(bookings);
 
-    formNote.textContent =
-      `Appointment reserved for ${appointmentDate} at ${appointmentTime}. Enquiry drafted for ${name}. Connect this form to your inbox to receive submissions automatically. Summary: ${eventType} | ${email}`;
+    const message = [
+      "New enquiry received from Weddwood website.",
+      "",
+      `Name: ${name}`,
+      `Email: ${email}`,
+      `Event Type: ${eventType}`,
+      `Appointment Date: ${appointmentDate}`,
+      `Appointment Time: ${appointmentTime}`,
+      "",
+      "Message:",
+      formData.get("message")?.toString().trim() || ""
+    ].join("\n");
+
+    const subject = encodeURIComponent(`New ${eventType} Enquiry - ${name}`);
+    const body = encodeURIComponent(message);
+    window.location.href = `mailto:weddwooddesign@gmail.com?subject=${subject}&body=${body}`;
+
+    formNote.textContent = `Appointment reserved for ${appointmentDate} at ${appointmentTime}. Email draft opened for ${name}.`;
 
     contactForm.reset();
     appointmentTimeInput.value = "";
@@ -301,6 +319,41 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+const setupCardFadeIn = () => {
+  const cards = document.querySelectorAll(".gallery-card");
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (!cards.length || prefersReducedMotion) {
+    return;
+  }
+
+  cards.forEach((card) => card.classList.add("fade-in-card"));
+
+  const observer = new IntersectionObserver(
+    (entries, currentObserver) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) {
+          return;
+        }
+
+        entry.target.classList.add("is-visible");
+        currentObserver.unobserve(entry.target);
+      });
+    },
+    {
+      threshold: 0.18,
+      rootMargin: "0px 0px -8% 0px"
+    }
+  );
+
+  cards.forEach((card, index) => {
+    card.style.transitionDelay = `${Math.min(index * 40, 220)}ms`;
+    observer.observe(card);
+  });
+};
+
+setupCardFadeIn();
+
 if (window.gsap) {
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -371,33 +424,6 @@ if (window.gsap) {
           scrub: 1.2
         },
         y: -10,
-        ease: "none"
-      });
-    });
-
-    document.querySelectorAll(".gallery-card").forEach((card) => {
-      gsap.from(card, {
-        scrollTrigger: {
-          trigger: card,
-          start: "top 90%",
-          toggleActions: "play none none none"
-        },
-        autoAlpha: 0,
-        y: 28,
-        scale: 0.98,
-        duration: 0.95,
-        ease: "power2.out",
-        clearProps: "transform,opacity,visibility"
-      });
-
-      gsap.to(card, {
-        scrollTrigger: {
-          trigger: card,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 1.4
-        },
-        yPercent: -4,
         ease: "none"
       });
     });
